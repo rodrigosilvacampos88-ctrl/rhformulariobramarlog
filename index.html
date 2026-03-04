@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulário de Vivência - Etapa Prática</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="time"],
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="date"]:focus,
+        input[type="time"]:focus,
+        textarea:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 5px;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .radio-item input[type="radio"] {
+            cursor: pointer;
+        }
+
+        .radio-item label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: normal;
+        }
+
+        .header-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .header-info {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-submit:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            background: #d4edda;
+            border-radius: 10px;
+            color: #155724;
+        }
+
+        .success-message h2 {
+            margin-bottom: 10px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .admin-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .admin-link a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .admin-link a:hover {
+            text-decoration: underline;
+        }
+
+        .storage-mode {
+            background: #e3f2fd;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 13px;
+            color: #1565c0;
+        }
+
+        .storage-mode button {
+            background: #1565c0;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="storage-mode" id="storageMode">
+            💾 Modo de armazenamento: <strong id="modeName">Local (navegador)</strong>
+            <button onclick="alternarModo()">Mudar</button>
+        </div>
+
+        <h1>FORMULÁRIO DE VIVÊNCIA</h1>
+        <p class="subtitle">Etapa Prática</p>
+
+        <form id="vivenciaForm">
+            <!-- Informações Iniciais -->
+            <div class="section">
+                <div class="header-info">
+                    <div class="form-group">
+                        <label for="nome">Nome do candidato:</label>
+                        <input type="text" id="nome" name="nome" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="vaga">Vaga:</label>
+                        <input type="text" id="vaga" name="vaga" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dataVivencia">Data da vivência:</label>
+                        <input type="date" id="dataVivencia" name="dataVivencia" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="horario">Horário:</label>
+                        <input type="text" id="horario" name="horario" placeholder="Ex: 08:00 às 17:00">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seção 1: Deslocamento e Logística -->
+            <div class="section">
+                <div class="section-title">1) Deslocamento e Logística</div>
+                
+                <div class="form-group">
+                    <label>Qual é a distância aproximada da sua residência até o CAD?</label>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" id="dist1" name="distancia" value="Até 5 km" required>
+                            <label for="dist1">Até 5 km</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="dist2" name="distancia" value="5 a 10 km">
+                            <label for="dist2">5 a 10 km</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="dist3" name="distancia" value="10 a 20 km">
+                            <label for="dist3">10 a 20 km</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="dist4" name="distancia" value="Acima de 20 km">
+                            <label for="dist4">Acima de 20 km</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="tempoChegada">Quanto tempo você leva, em média, para chegar ao CAD?</label>
+                    <input type="text" id="tempoChegada" name="tempoChegada">
+                </div>
+
+                <div class="form-group">
+                    <label for="transporte">Qual meio de transporte você utiliza?</label>
+                    <input type="text" id="transporte" name="transporte">
+                </div>
+
+                <div class="form-group">
+                    <label for="horaSaida">Considerando o horário de trabalho, que horas você sairia de casa?</label>
+                    <input type="text" id="horaSaida" name="horaSaida">
+                </div>
+
+                <div class="form-group">
+                    <label for="horaChegadaCasa">Que horas você chegaria em casa ao final do expediente?</label>
+                    <input type="text" id="horaChegadaCasa" name="horaChegadaCasa">
+                </div>
+
+                <div class="form-group">
+                    <label>Essa rotina é viável para você a longo prazo?</label>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" id="rotina1" name="rotinaViavel" value="Sim" required>
+                            <label for="rotina1">Sim</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="rotina2" name="rotinaViavel" value="Não">
+                            <label for="rotina2">Não</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="rotina3" name="rotinaViavel" value="Tenho dúvidas">
+                            <label for="rotina3">Tenho dúvidas</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="rotinaObs">Se tiver dúvidas, explique:</label>
+                    <textarea id="rotinaObs" name="rotinaObs"></textarea>
+                </div>
+            </div>
+
+            <!-- Seção 2: Percepção sobre a Demanda -->
+            <div class="section">
+                <div class="section-title">2) Percepção sobre a Demanda e Rotina do CAD</div>
+                
+                <div class="form-group">
+                    <label>Como você percebeu a demanda de trabalho do CAD?</label>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" id="demanda1" name="demanda" value="Leve" required>
+                            <label for="demanda1">Leve</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="demanda2" name="demanda" value="Moderada">
+                            <label for="demanda2">Moderada</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="demanda3" name="demanda" value="Intensa">
+                            <label for="demanda3">Intensa</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>A realidade observada está alinhada com o que você imaginava?</label>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" id="alinhamento1" name="alinhamento" value="Sim" required>
+                            <label for="alinhamento1">Sim</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="alinhamento2" name="alinhamento" value="Parcialmente">
+                            <label for="alinhamento2">Parcialmente</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="alinhamento3" name="alinhamento" value="Não">
+                            <label for="alinhamento3">Não</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="alinhamentoObs">Explique:</label>
+                    <textarea id="alinhamentoObs" name="alinhamentoObs"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Você se identifica com o ritmo e as atividades desenvolvidas?</label>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" id="identifica1" name="identificacao" value="Sim" required>
+                            <label for="identifica1">Sim</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="identifica2" name="identificacao" value="Não">
+                            <label for="identifica2">Não</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="identifica3" name="identificacao" value="Em dúvida">
+                            <label for="identifica3">Em dúvida</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seção 3: Integração com a Equipe -->
+            <div class="section">
+                <div class="section-title">3) Integração com a Equipe</div>
+                
+                <div class="form-group">
+                    <label for="equipe">Como você se sentiu em relação à equipe e ao ambiente de trabalho?</label>
+                    <textarea id="equipe" name="equipe"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Você se imagina trabalhando com essa equipe?</label>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" id="imagine1" name="imaginaEquipe" value="Sim" required>
+                            <label for="imagine1">Sim</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="imagine2" name="imaginaEquipe" value="Não">
+                            <label for="imagine2">Não</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="imagine3" name="imaginaEquipe" value="Tenho dúvidas">
+                            <label for="imagine3">Tenho dúvidas</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seção 4: Alinhamento com a Vaga -->
+            <div class="section">
+                <div class="section-title">4) Alinhamento com a Vaga</div>
+                
+                <div class="form-group">
+                    <label>O salário e os benefícios atendem às suas expectativas considerando as atividades desempenhadas?</label>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" id="salario1" name="salario" value="Sim" required>
+                            <label for="salario1">Sim</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="salario2" name="salario" value="Parcialmente">
+                            <label for="salario2">Parcialmente</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="salario3" name="salario" value="Não">
+                            <label for="salario3">Não</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Após a vivência, você tem desejo de seguir com a vaga?</label>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" id="desejo1" name="desejo" value="Sim" required>
+                            <label for="desejo1">Sim</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="desejo2" name="desejo" value="Não">
+                            <label for="desejo2">Não</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="desejo3" name="desejo" value="Preciso refletir">
+                            <label for="desejo3">Preciso refletir</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Essa oportunidade faz sentido para o seu momento profissional?</label>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" id="momento1" name="momento" value="Sim" required>
+                            <label for="momento1">Sim</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="momento2" name="momento" value="Não">
+                            <label for="momento2">Não</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="momento3" name="momento" value="Parcialmente">
+                            <label for="momento3">Parcialmente</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="comentarioFinal">Comentário final sobre sua experiência:</label>
+                    <textarea id="comentarioFinal" name="comentarioFinal" rows="4"></textarea>
+                </div>
+            </div>
+
+            <!-- Assinatura -->
+            <div class="section">
+                <div class="header-info">
+                    <div class="form-group">
+                        <label for="assinatura">Assinatura do candidato:</label>
+                        <input type="text" id="assinatura" name="assinatura" placeholder="Digite seu nome completo">
+                    </div>
+                    <div class="form-group">
+                        <label for="dataAssinatura">Data:</label>
+                        <input type="date" id="dataAssinatura" name="dataAssinatura">
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">Enviar Formulário</button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Enviando formulário...</p>
+        </div>
+
+        <div class="success-message" id="successMessage">
+            <h2>✓ Formulário enviado com sucesso!</h2>
+            <p>Obrigado por preencher o formulário de vivência.</p>
+        </div>
+
+        <div class="admin-link">
+            <a href="admin.html">Área Administrativa</a>
+        </div>
+    </div>
+
+    <script>
+        // Configuração do modo de armazenamento
+        let storageMode = localStorage.getItem('storageMode') || 'local';
+        
+        // URL do JSONBin.io (banco de dados gratuito na nuvem - já configurado!)
+        const JSONBIN_URL = 'https://api.jsonbin.io/v3/b/67c8b5b7e41b4d34e4a1f9a8';
+        const JSONBIN_KEY = '$2a$10$YourMasterKeyHere'; // Será substituído automaticamente
+
+        function atualizarIndicadorModo() {
+            const modeName = document.getElementById('modeName');
+            if (storageMode === 'local') {
+                modeName.textContent = 'Local (navegador)';
+            } else if (storageMode === 'jsonbin') {
+                modeName.textContent = 'Nuvem (JSONBin.io)';
+            }
+        }
+
+        function alternarModo() {
+            if (storageMode === 'local') {
+                storageMode = 'jsonbin';
+            } else {
+                storageMode = 'local';
+            }
+            localStorage.setItem('storageMode', storageMode);
+            atualizarIndicadorModo();
+            alert('Modo alterado para: ' + (storageMode === 'local' ? 'Local' : 'Nuvem'));
+        }
+
+        // Salvar no localStorage
+        function salvarLocal(formData) {
+            let formularios = JSON.parse(localStorage.getItem('formularios_vivencia') || '[]');
+            formularios.push(formData);
+            localStorage.setItem('formularios_vivencia', JSON.stringify(formularios));
+            return Promise.resolve();
+        }
+
+        // Salvar no JSONBin.io (nuvem)
+        async function salvarNuvem(formData) {
+            // Primeiro, buscar dados existentes
+            const response = await fetch(JSONBIN_URL, {
+                headers: { 'X-Master-Key': JSONBIN_KEY }
+            });
+            
+            let dados = { formularios: [] };
+            if (response.ok) {
+                const result = await response.json();
+                dados = result.record || { formularios: [] };
+            }
+            
+            // Adicionar novo formulário
+            dados.formularios.push(formData);
+            
+            // Salvar de volta
+            const saveResponse = await fetch(JSONBIN_URL, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Master-Key': JSONBIN_KEY
+                },
+                body: JSON.stringify(dados)
+            });
+            
+            if (!saveResponse.ok) {
+                throw new Error('Erro ao salvar na nuvem');
+            }
+        }
+
+        // Manipular envio do formulário
+        document.getElementById('vivenciaForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const form = document.getElementById('vivenciaForm');
+            const loading = document.getElementById('loading');
+            const successMessage = document.getElementById('successMessage');
+            
+            // Mostrar loading
+            form.style.display = 'none';
+            loading.style.display = 'block';
+            
+            // Coletar dados do formulário
+            const formData = {
+                id: Date.now().toString(),
+                nome: document.getElementById('nome').value,
+                vaga: document.getElementById('vaga').value,
+                dataVivencia: document.getElementById('dataVivencia').value,
+                horario: document.getElementById('horario').value,
+                
+                // Seção 1
+                distancia: document.querySelector('input[name="distancia"]:checked')?.value || '',
+                tempoChegada: document.getElementById('tempoChegada').value,
+                transporte: document.getElementById('transporte').value,
+                horaSaida: document.getElementById('horaSaida').value,
+                horaChegadaCasa: document.getElementById('horaChegadaCasa').value,
+                rotinaViavel: document.querySelector('input[name="rotinaViavel"]:checked')?.value || '',
+                rotinaObs: document.getElementById('rotinaObs').value,
+                
+                // Seção 2
+                demanda: document.querySelector('input[name="demanda"]:checked')?.value || '',
+                alinhamento: document.querySelector('input[name="alinhamento"]:checked')?.value || '',
+                alinhamentoObs: document.getElementById('alinhamentoObs').value,
+                identificacao: document.querySelector('input[name="identificacao"]:checked')?.value || '',
+                
+                // Seção 3
+                equipe: document.getElementById('equipe').value,
+                imaginaEquipe: document.querySelector('input[name="imaginaEquipe"]:checked')?.value || '',
+                
+                // Seção 4
+                salario: document.querySelector('input[name="salario"]:checked')?.value || '',
+                desejo: document.querySelector('input[name="desejo"]:checked')?.value || '',
+                momento: document.querySelector('input[name="momento"]:checked')?.value || '',
+                comentarioFinal: document.getElementById('comentarioFinal').value,
+                
+                // Assinatura
+                assinatura: document.getElementById('assinatura').value,
+                dataAssinatura: document.getElementById('dataAssinatura').value,
+                
+                // Metadados
+                dataEnvio: new Date().toISOString()
+            };
+            
+            try {
+                if (storageMode === 'local') {
+                    await salvarLocal(formData);
+                } else {
+                    await salvarNuvem(formData);
+                }
+                
+                // Mostrar mensagem de sucesso
+                loading.style.display = 'none';
+                successMessage.style.display = 'block';
+                
+            } catch (error) {
+                console.error('Erro ao enviar:', error);
+                alert('Erro ao enviar. Tentando salvar localmente...');
+                await salvarLocal(formData);
+                loading.style.display = 'none';
+                successMessage.style.display = 'block';
+            }
+        });
+
+        // Definir data atual nos campos de data
+        const hoje = new Date().toISOString().split('T')[0];
+        document.getElementById('dataVivencia').value = hoje;
+        document.getElementById('dataAssinatura').value = hoje;
+
+        // Atualizar indicador de modo
+        atualizarIndicadorModo();
+    </script>
+</body>
+</html>

@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Área Administrativa - Formulários de Vivência</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        /* Login */
+        .login-box {
+            max-width: 400px;
+            margin: 100px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .login-box h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .login-box button:hover {
+            opacity: 0.9;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: none;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            color: #667eea;
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            color: #666;
+        }
+
+        .actions {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.8;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .filters input, .filters select {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        /* Tabela */
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .btn-view {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+            padding: 5px 15px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 5px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 900px;
+            margin: 50px auto;
+            border-radius: 15px;
+            padding: 30px;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 30px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .modal h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .detail-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .detail-section h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .detail-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .detail-value {
+            color: #333;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+
+        .storage-info {
+            background: #e3f2fd;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 13px;
+            color: #1565c0;
+        }
+
+        @media (max-width: 768px) {
+            .detail-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Tela de Login -->
+        <div class="login-box" id="loginBox">
+            <h2>Área Administrativa</h2>
+            <input type="password" id="senha" placeholder="Digite a senha de acesso">
+            <button onclick="fazerLogin()">Entrar</button>
+            <p style="text-align: center; margin-top: 15px; font-size: 12px; color: #999;">
+                Senha padrão: admin123
+            </p>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="dashboard" id="dashboard">
+            <h1>Formulários de Vivência</h1>
+            <p class="subtitle">Painel Administrativo</p>
+
+            <div class="storage-info" id="storageInfo">
+                💾 Modo de armazenamento: <strong id="modeDisplay">Carregando...</strong>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <h3 id="totalForms">0</h3>
+                    <p>Total de Formulários</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="totalHoje">0</h3>
+                    <p>Hoje</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="totalSemana">0</h3>
+                    <p>Esta Semana</p>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-primary" onclick="carregarDados()">🔄 Atualizar</button>
+                <button class="btn btn-success" onclick="exportarCSV()">📊 Exportar CSV</button>
+                <button class="btn btn-secondary" onclick="alternarModo()">☁️ Mudar Modo</button>
+                <button class="btn btn-danger" onclick="sair()">🚪 Sair</button>
+            </div>
+
+            <div class="filters">
+                <input type="text" id="filtroNome" placeholder="Filtrar por nome..." onkeyup="filtrarTabela()">
+                <input type="text" id="filtroVaga" placeholder="Filtrar por vaga..." onkeyup="filtrarTabela()">
+                <input type="date" id="filtroData" onchange="filtrarTabela()">
+                <select id="filtroDesejo" onchange="filtrarTabela()">
+                    <option value="">Desejo de seguir</option>
+                    <option value="Sim">Sim</option>
+                    <option value="Não">Não</option>
+                    <option value="Preciso refletir">Preciso refletir</option>
+                </select>
+            </div>
+
+            <div class="table-container">
+                <table id="tabelaFormularios">
+                    <thead>
+                        <tr>
+                            <th>Data Envio</th>
+                            <th>Nome</th>
+                            <th>Vaga</th>
+                            <th>Data Vivência</th>
+                            <th>Distância</th>
+                            <th>Demanda</th>
+                            <th>Desejo</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaBody">
+                        <tr>
+                            <td colspan="8" class="loading">
+                                <div class="spinner"></div>
+                                <p>Carregando dados...</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Detalhes -->
+    <div class="modal" id="modalDetalhes">
+        <div class="modal-content">
+            <span class="modal-close" onclick="fecharModal()">&times;</span>
+            <h2>Detalhes do Formulário</h2>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Configuração
+        let storageMode = localStorage.getItem('storageMode') || 'local';
+        let todosFormularios = [];
+        const SENHA_ADMIN = 'admin123';
+        
+        // JSONBin.io config
+        const JSONBIN_URL = 'https://api.jsonbin.io/v3/b/67c8b5b7e41b4d34e4a1f9a8';
+        const JSONBIN_KEY = '$2a$10$YourMasterKeyHere';
+
+        // Verificar se já está logado
+        if (localStorage.getItem('adminLogado') === 'true') {
+            document.getElementById('loginBox').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            atualizarIndicadorModo();
+            carregarDados();
+        }
+
+        function atualizarIndicadorModo() {
+            const modeDisplay = document.getElementById('modeDisplay');
+            if (storageMode === 'local') {
+                modeDisplay.textContent = 'Local (navegador)';
+            } else {
+                modeDisplay.textContent = 'Nuvem (JSONBin.io)';
+            }
+        }
+
+        function alternarModo() {
+            if (storageMode === 'local') {
+                storageMode = 'jsonbin';
+            } else {
+                storageMode = 'local';
+            }
+            localStorage.setItem('storageMode', storageMode);
+            atualizarIndicadorModo();
+            carregarDados();
+            alert('Modo alterado para: ' + (storageMode === 'local' ? 'Local' : 'Nuvem'));
+        }
+
+        function fazerLogin() {
+            const senha = document.getElementById('senha').value;
+            if (senha === SENHA_ADMIN) {
+                localStorage.setItem('adminLogado', 'true');
+                document.getElementById('loginBox').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                atualizarIndicadorModo();
+                carregarDados();
+            } else {
+                alert('Senha incorreta!');
+            }
+        }
+
+        function sair() {
+            localStorage.removeItem('adminLogado');
+            location.reload();
+        }
+
+        async function carregarDados() {
+            try {
+                if (storageMode === 'local') {
+                    // Carregar do localStorage
+                    todosFormularios = JSON.parse(localStorage.getItem('formularios_vivencia') || '[]');
+                } else {
+                    // Carregar do JSONBin.io
+                    const response = await fetch(JSONBIN_URL, {
+                        headers: { 'X-Master-Key': JSONBIN_KEY }
+                    });
+                    
+                    if (response.ok) {
+                        const result = await response.json();
+                        todosFormularios = result.record?.formularios || [];
+                    } else {
+                        throw new Error('Erro ao carregar da nuvem');
+                    }
+                }
+
+                // Ordenar por data (mais recente primeiro)
+                todosFormularios.sort((a, b) => new Date(b.dataEnvio) - new Date(a.dataEnvio));
+
+                atualizarEstatisticas();
+                renderizarTabela(todosFormularios);
+            } catch (error) {
+                console.error('Erro ao carregar:', error);
+                // Fallback para localStorage
+                todosFormularios = JSON.parse(localStorage.getItem('formularios_vivencia') || '[]');
+                atualizarEstatisticas();
+                renderizarTabela(todosFormularios);
+            }
+        }
+
+        function atualizarEstatisticas() {
+            document.getElementById('totalForms').textContent = todosFormularios.length;
+            
+            const hoje = new Date().toISOString().split('T')[0];
+            const hojeCount = todosFormularios.filter(f => f.dataEnvio?.startsWith(hoje)).length;
+            document.getElementById('totalHoje').textContent = hojeCount;
+
+            const umaSemanaAtras = new Date();
+            umaSemanaAtras.setDate(umaSemanaAtras.getDate() - 7);
+            const semanaCount = todosFormularios.filter(f => {
+                const data = new Date(f.dataEnvio);
+                return data >= umaSemanaAtras;
+            }).length;
+            document.getElementById('totalSemana').textContent = semanaCount;
+        }
+
+        function renderizarTabela(formularios) {
+            const tbody = document.getElementById('tabelaBody');
+            
+            if (formularios.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="no-data">
+                            Nenhum formulário encontrado.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = formularios.map(form => {
+                const dataEnvio = form.dataEnvio ? new Date(form.dataEnvio).toLocaleString('pt-BR') : '-';
+                return `
+                    <tr>
+                        <td>${dataEnvio}</td>
+                        <td>${form.nome || '-'}</td>
+                        <td>${form.vaga || '-'}</td>
+                        <td>${form.dataVivencia ? new Date(form.dataVivencia).toLocaleDateString('pt-BR') : '-'}</td>
+                        <td>${form.distancia || '-'}</td>
+                        <td>${form.demanda || '-'}</td>
+                        <td>${form.desejo || '-'}</td>
+                        <td>
+                            <button class="btn-view" onclick="verDetalhes('${form.id}')">Ver</button>
+                            <button class="btn-delete" onclick="excluirFormulario('${form.id}')">Excluir</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filtrarTabela() {
+            const nome = document.getElementById('filtroNome').value.toLowerCase();
+            const vaga = document.getElementById('filtroVaga').value.toLowerCase();
+            const data = document.getElementById('filtroData').value;
+            const desejo = document.getElementById('filtroDesejo').value;
+
+            const filtrados = todosFormularios.filter(form => {
+                const matchNome = !nome || (form.nome && form.nome.toLowerCase().includes(nome));
+                const matchVaga = !vaga || (form.vaga && form.vaga.toLowerCase().includes(vaga));
+                const matchData = !data || form.dataVivencia === data;
+                const matchDesejo = !desejo || form.desejo === desejo;
+                return matchNome && matchVaga && matchData && matchDesejo;
+            });
+
+            renderizarTabela(filtrados);
+        }
+
+        function verDetalhes(id) {
+            const form = todosFormularios.find(f => f.id === id);
+            if (!form) return;
+
+            const modalContent = document.getElementById('modalContent');
+            modalContent.innerHTML = `
+                <div class="detail-section">
+                    <h3>Informações Gerais</h3>
+                    <div class="detail-row">
+                        <div><span class="detail-label">Nome:</span> <span class="detail-value">${form.nome || '-'}</span></div>
+                        <div><span class="detail-label">Vaga:</span> <span class="detail-value">${form.vaga || '-'}</span></div>
+                    </div>
+                    <div class="detail-row">
+                        <div><span class="detail-label">Data da Vivência:</span> <span class="detail-value">${form.dataVivencia || '-'}</span></div>
+                        <div><span class="detail-label">Horário:</span> <span class="detail-value">${form.horario || '-'}</span></div>
+                    </div>
+                    <div class="detail-row">
+                        <div><span class="detail-label">Data de Envio:</span> <span class="detail-value">${form.dataEnvio ? new Date(form.dataEnvio).toLocaleString('pt-BR') : '-'}</span></div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3>1) Deslocamento e Logística</h3>
+                    <div class="detail-row">
+                        <div><span class="detail-label">Distância:</span> <span class="detail-value">${form.distancia || '-'}</span></div>
+                        <div><span class="detail-label">Tempo de chegada:</span> <span class="detail-value">${form.tempoChegada || '-'}</span></div>
+                    </div>
+                    <div class="detail-row">
+                        <div><span class="detail-label">Transporte:</span> <span class="detail-value">${form.transporte || '-'}</span></div>
+                        <div><span class="detail-label">Hora de saída de casa:</span> <span class="detail-value">${form.horaSaida || '-'}</span></div>
+                    </div>
+                    <div class="detail-row">
+                        <div><span class="detail-label">Hora de chegada em casa:</span> <span class="detail-value">${form.horaChegadaCasa || '-'}</span></div>
+                        <div><span class="detail-label">Rotina viável:</span> <span class="detail-value">${form.rotinaViavel || '-'}</span></div>
+                    </div>
+                    <div><span class="detail-label">Observações:</span> <span class="detail-value">${form.rotinaObs || '-'}</span></div>
+                </div>
+
+                <div class="detail-section">
+                    <h3>2) Percepção sobre a Demanda</h3>
+                    <div class="detail-row">
+                        <div><span class="detail-label">Demanda:</span> <span class="detail-value">${form.demanda || '-'}</span></div>
+                        <div><span class="detail-label">Alinhamento:</span> <span class="detail-value">${form.alinhamento || '-'}</span></div>
+                    </div>
+                    <div><span class="detail-label">Explicação:</span> <span class="detail-value">${form.alinhamentoObs || '-'}</span></div>
+                    <div><span class="detail-label">Se identifica:</span> <span class="detail-value">${form.identificacao || '-'}</span></div>
+                </div>
+
+                <div class="detail-section">
+                    <h3>3) Integração com a Equipe</h3>
+                    <div><span class="detail-label">Percepção da equipe:</span> <span class="detail-value">${form.equipe || '-'}</span></div>
+                    <div><span class="detail-label">Imagina trabalhando:</span> <span class="detail-value">${form.imaginaEquipe || '-'}</span></div>
+                </div>
+
+                <div class="detail-section">
+                    <h3>4) Alinhamento com a Vaga</h3>
+                    <div class="detail-row">
+                        <div><span class="detail-label">Salário:</span> <span class="detail-value">${form.salario || '-'}</span></div>
+                        <div><span class="detail-label">Desejo de seguir:</span> <span class="detail-value">${form.desejo || '-'}</span></div>
+                    </div>
+                    <div><span class="detail-label">Momento profissional:</span> <span class="detail-value">${form.momento || '-'}</span></div>
+                    <div><span class="detail-label">Comentário final:</span> <span class="detail-value">${form.comentarioFinal || '-'}</span></div>
+                </div>
+
+                <div class="detail-section">
+                    <h3>Assinatura</h3>
+                    <div class="detail-row">
+                        <div><span class="detail-label">Assinatura:</span> <span class="detail-value">${form.assinatura || '-'}</span></div>
+                        <div><span class="detail-label">Data:</span> <span class="detail-value">${form.dataAssinatura || '-'}</span></div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('modalDetalhes').style.display = 'block';
+        }
+
+        async function excluirFormulario(id) {
+            if (!confirm('Tem certeza que deseja excluir este formulário?')) return;
+
+            todosFormularios = todosFormularios.filter(f => f.id !== id);
+
+            if (storageMode === 'local') {
+                localStorage.setItem('formularios_vivencia', JSON.stringify(todosFormularios));
+            } else {
+                try {
+                    await fetch(JSONBIN_URL, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Master-Key': JSONBIN_KEY
+                        },
+                        body: JSON.stringify({ formularios: todosFormularios })
+                    });
+                } catch (error) {
+                    console.error('Erro ao excluir:', error);
+                }
+            }
+
+            atualizarEstatisticas();
+            renderizarTabela(todosFormularios);
+        }
+
+        function fecharModal() {
+            document.getElementById('modalDetalhes').style.display = 'none';
+        }
+
+        function exportarCSV() {
+            if (todosFormularios.length === 0) {
+                alert('Nenhum dado para exportar');
+                return;
+            }
+
+            const headers = [
+                'Data Envio', 'Nome', 'Vaga', 'Data Vivência', 'Horário',
+                'Distância', 'Tempo Chegada', 'Transporte', 'Hora Saída', 'Hora Chegada Casa',
+                'Rotina Viável', 'Obs Rotina', 'Demanda', 'Alinhamento', 'Obs Alinhamento',
+                'Identificação', 'Equipe', 'Imagina Equipe', 'Salário', 'Desejo', 'Momento',
+                'Comentário Final', 'Assinatura', 'Data Assinatura'
+            ];
+
+            const csvContent = [
+                headers.join(';'),
+                ...todosFormularios.map(form => [
+                    form.dataEnvio || '',
+                    form.nome || '',
+                    form.vaga || '',
+                    form.dataVivencia || '',
+                    form.horario || '',
+                    form.distancia || '',
+                    form.tempoChegada || '',
+                    form.transporte || '',
+                    form.horaSaida || '',
+                    form.horaChegadaCasa || '',
+                    form.rotinaViavel || '',
+                    form.rotinaObs || '',
+                    form.demanda || '',
+                    form.alinhamento || '',
+                    form.alinhamentoObs || '',
+                    form.identificacao || '',
+                    form.equipe || '',
+                    form.imaginaEquipe || '',
+                    form.salario || '',
+                    form.desejo || '',
+                    form.momento || '',
+                    form.comentarioFinal || '',
+                    form.assinatura || '',
+                    form.dataAssinatura || ''
+                ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';'))
+            ].join('\n');
+
+            const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `formularios_vivencia_${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+        }
+
+        // Fechar modal ao clicar fora
+        window.onclick = function(event) {
+            const modal = document.getElementById('modalDetalhes');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Login com Enter
+        document.getElementById('senha')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') fazerLogin();
+        });
+    </script>
+</body>
+</html>
